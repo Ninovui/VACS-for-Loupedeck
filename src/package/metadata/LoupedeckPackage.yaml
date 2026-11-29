@@ -1,0 +1,17 @@
+type: plugin4
+name: Vacs
+displayName: vacs
+description: Shows the state of vacs, answers calls and calls stations.
+pluginFileName: VacsPlugin.dll
+version: 2.2.0
+author: Community plugin, not affiliated with the vacs project
+copyright: Station list from vacs-data, Copyright (c) 2026 The vacs Project Contributors (MIT).
+pluginFolderWin: win
+supportedDevices:
+    - LoupedeckCtFamily
+    - LoupedeckExtendedFamily
+minimumLoupedeckVersion: 6.4
+license: MIT
+licenseUrl: https://opensource.org/licenses/MIT
+supportPageUrl: https://docs.vacs.network/advanced/remote-api
+homePageUrl: https://docs.vacs.network/advanced/remote-api

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Loupedeck.VacsPlugin</RootNamespace>
+    <AssemblyName>VacsPlugin</AssemblyName>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <Version>2.2.0</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)..\bin\</BaseOutputPath>
+    <OutputPath>$(BaseOutputPath)$(Configuration)\win\</OutputPath>
+    <PluginApiDir Condition="'$(PluginApiDir)' == ''">C:\Program Files\Logi\LogiPluginService\</PluginApiDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Provided by the Logi Plugin Service at run time, so never shipped. -->
+    <Reference Include="PluginApi">
+      <HintPath>$(PluginApiDir)PluginApi.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <EmbeddedResource Include="Data/stations.json" LogicalName="stations.json" />
+    <EmbeddedResource Include="Data/names.json" LogicalName="names.json" />
+    <EmbeddedResource Include="Data/frequencies.json" LogicalName="frequencies.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Tests" />
+  </ItemGroup>
+
+  <!-- Lays out bin\<Configuration>\ as a ready-to-pack plugin folder. -->
+  <Target Name="CopyPackage" AfterTargets="Build">
+    <ItemGroup><PackageFiles Include="package\**\*" /></ItemGroup>
+    <Copy SourceFiles="@(PackageFiles)" DestinationFolder="$(BaseOutputPath)$(Configuration)\%(RecursiveDir)" />
+  </Target>
+</Project>
