@@ -7,8 +7,7 @@ Plugin communautaire (C#, Logi Actions SDK), sans lien avec le projet
 
 ## À activer dans vacs
 
-Settings > Advanced > Remote Control, avec l'adresse `127.0.0.1:9600` (et non `0.0.0.0:9600`, qui
-ouvrirait vacs, sans mot de passe, à tout le réseau).
+Settings > Advanced > Remote Control, avec l'adresse `127.0.0.1:9600`
 
 ## Actions
 
@@ -33,9 +32,3 @@ Dans le dossier Direct call :
 
 Pendant un appel, un Direct call vers une autre station ne fait rien, pour ne pas créer de
 conférence par erreur.
-
-## Compiler et vérifier
-
-    powershell -ExecutionPolicy Bypass -File build.ps1
-    cd tests
-    dotnet run
