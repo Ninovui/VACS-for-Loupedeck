@@ -103,8 +103,32 @@ public class VacsPlugin : Plugin
     private Target? ReadMemory(String name) =>
         this.TryGetPluginSetting(name, out var value) && value?.Split(':', 2) is [var kind, var id] ? new Target(kind, id) : null;
 
+    /// <summary>Replays the last transmission, and tells for a while if it couldn't.</summary>
+    internal void SayAgain() => _ = Task.Run(async () =>
+    {
+        try
+        {
+            this.SayAgainError = await this.Remote.SayAgainAsync().ConfigureAwait(false);
+
+            if (this.SayAgainError is { } error)
+            {
+                this.Log.Warning($"Say again: {error}");
+                this.RequestRedraw();
+                await Task.Delay(FailureDuration).ConfigureAwait(false);
+                this.SayAgainError = null;
+                this.RequestRedraw();
+            }
+        }
+        catch (Exception ex)
+        {
+            this.Log.Warning(ex, "Say again failed.");
+        }
+    });
+
     private String? MemoryName(Int32 number) =>
         this.State.Own is { } own ? $"memory_{own.PositionId ?? own.DisplayName}_{number}" : null;
+
+    internal String? SayAgainError { get; private set; }
 
     private void RequestRedraw() => this.RedrawRequested?.Invoke();
 
@@ -124,6 +148,11 @@ public class VacsPlugin : Plugin
         if (this.Learning != 0 && DateTime.UtcNow > this._learnEnd)
         {
             this.Learning = 0;
+        }
+
+        if (this.State.SayAgainEnd is { } end && DateTime.UtcNow > end)
+        {
+            this.State.SetSayAgain(null);
         }
 
         var isBlinking = this.Learning != 0

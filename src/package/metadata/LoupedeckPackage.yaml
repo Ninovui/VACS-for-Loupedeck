@@ -3,7 +3,7 @@ name: Vacs
 displayName: vacs
 description: Shows the state of vacs, answers calls and calls stations.
 pluginFileName: VacsPlugin.dll
-version: 2.2.0
+version: 2.3.0
 author: Community plugin, not affiliated with the vacs project
 copyright: Station list from vacs-data, Copyright (c) 2026 The vacs Project Contributors (MIT).
 pluginFolderWin: win

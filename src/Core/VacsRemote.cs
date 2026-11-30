@@ -68,6 +68,37 @@ public sealed class VacsRemote
         return (await this.InvokeAsync("signaling_invite_to_call", arguments).ConfigureAwait(false)).Error;
     }
 
+    /// <summary>
+    /// Replays the last radio transmission that vacs recorded, or stops. The data is the recording,
+    /// null when there is none.
+    /// </summary>
+    public async Task<String?> SayAgainAsync()
+    {
+        if (this._state.SayAgainEnd is not null)
+        {
+            var stopped = await this.InvokeAsync("playback_stop").ConfigureAwait(false);
+            this._state.SetSayAgain(null);
+            return stopped.Error;
+        }
+
+        var (data, error) = await this.InvokeAsync("playback_say_again", new { deviceType = this._state.PlaybackDevice }).ConfigureAwait(false);
+
+        if (error is not null)
+        {
+            return error;
+        }
+
+        if (data is not { ValueKind: JsonValueKind.Object } clip)
+        {
+            return "Nothing recorded yet.";
+        }
+
+        // The end is told by vacs: this is only in case it isn't.
+        var duration = clip.TryGetProperty("durationMs", out var ms) && ms.ValueKind == JsonValueKind.Number ? ms.GetDouble() : 60000;
+        this._state.SetSayAgain(DateTime.UtcNow.AddMilliseconds(duration + 1500));
+        return null;
+    }
+
     private void OnConnected()
     {
         foreach (var name in VacsState.Events)

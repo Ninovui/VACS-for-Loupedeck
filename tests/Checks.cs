@@ -186,7 +186,7 @@ public static class Checks
         var plugin = new Loupedeck.VacsPlugin.VacsPlugin();
         var ready = new ReadyCommand();
         Check("actions are created", ready.IsWidget && ready.HasParameter);
-        var ids = new[] { "status", "answer", "hangup", "learned:16", "auto:1", "station:LFML_TWR" };
+        var ids = new[] { "status", "answer", "hangup", "sayagain", "learned:16", "auto:1", "station:LFML_TWR" };
         Check("every ready action draws", ids.All(id => ReadyCommand.Create(plugin, id)!.Draw(90, 90) is { Width: 90 }));
         Check("unknown actions", new[] { null, "", "auto", "auto:x", "name" }.All(id => ReadyCommand.Create(plugin, id) is null));
         plugin.State.Apply(Parse(Snapshot.Replace("$S", Session)));
@@ -286,6 +286,27 @@ public static class Checks
         Equal("call", """{"targets":[{"station":"LFMN_TWR"}],"source":{"clientId":"1","positionId":"LFML_TWR","stationId":"LFML_TWR"},"prio":true}""", Field(sent, "args"));
         Equal("error of a command", "Nope: busy", await call);
 
+        var again = remote.SayAgainAsync();
+        sent = await Answer("playback_say_again", "\"ok\":true,\"data\":null");
+        Check("say again, nothing recorded", await again is not null && state.SayAgainEnd is null && Field(sent, "args") == """{"deviceType":"Output"}""");
+        again = remote.SayAgainAsync();
+        await Answer("playback_say_again", "\"ok\":true,\"data\":{\"id\":1,\"durationMs\":4000}");
+        Check("say again", await again is null && state.SayAgainEnd is not null);
+        state.Feed("playback:progress", "0.5");
+        Check("still playing", state.SayAgainEnd is not null);
+        state.Feed("playback:progress", "1");
+        Check("played", state.SayAgainEnd is null);
+        again = remote.SayAgainAsync();
+        await Answer("playback_say_again", "\"ok\":true,\"data\":{\"id\":1,\"durationMs\":4000}");
+        await again;
+        again = remote.SayAgainAsync();
+        await Answer("playback_stop", "\"ok\":true,\"data\":null");
+        Check("stopped by another press", await again is null && state.SayAgainEnd is null);
+        state.Feed("store:sync", """{"store":"playback","sourceId":"x","state":{"playbackDevice":"Speaker","status":{"sayAgain":true}}}""");
+        Check("started in vacs, on the speaker", state.SayAgainEnd is not null && state.PlaybackDevice == "Speaker");
+        state.Feed("store:sync", """{"store":"playback","sourceId":"x","state":{"playbackDevice":"Output"}}""");
+        Check("stopped in vacs", state.SayAgainEnd is null);
+
         var lost = remote.InvokeAsync("x");
         Next();
         socket.Abort();
@@ -295,6 +316,16 @@ public static class Checks
 
     private static void TrackerChecks()
     {
+        var keeper = new ImageKeeper(_ => { }, (_, _) => { });
+        Check("a failed drawing is nothing", keeper.Get("a", () => throw new InvalidOperationException()) is null);
+
+        for (var i = 0; i < 500; i++)
+        {
+            keeper.Get($"{i}", () => null);
+        }
+
+        Check("the ones asked lately", keeper.Lately() is { Count: 60 } lately && lately[0] == "499");
+        keeper.Stop();
         var states = new Dictionary<string, string> { ["a"] = "1", ["b"] = "1" };
         var drawn = new List<string>();
         var tracker = new RedrawTracker(["a", "b"], id => states[id], drawn.Add);
@@ -323,6 +354,9 @@ public static class Checks
         Direct("Statut : au téléphone", Art.Phone, Art.Talking, "LFML", "TWR");
         Add("Décrocher : rien", "answer");
         Add("Raccrocher : rien", "hangup");
+        Direct("SAY AGAIN : prêt", Art.Ready, Art.Replay, "SAY", "AGAIN");
+        Direct("SAY AGAIN : réécoute", Art.Phone, Art.Stop, "SAY", "AGAIN");
+        Direct("SAY AGAIN : rien d'enregistré", Art.Alert, Art.Replay, "RIEN", "SAY AGAIN");
         Add("Direct : en ligne", "station:LFML_MAC_APP");
         Add("Direct : hors ligne", "station:LFBO_TWR");
         Add("Appris : vide", "learned:3");

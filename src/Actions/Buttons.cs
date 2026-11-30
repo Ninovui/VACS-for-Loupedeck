@@ -92,6 +92,17 @@ internal sealed class HangUpButton(VacsPlugin plugin) : VacsButton(plugin)
     }
 }
 
+/// <summary>Replays the last radio transmission that vacs recorded. Another press stops it.</summary>
+internal sealed class SayAgainButton(VacsPlugin plugin) : VacsButton(plugin)
+{
+    public override void ShortPress() => this.Vacs.SayAgain();
+
+    public override String Svg() =>
+        this.Vacs.SayAgainError is { } error ? Art.Draw(Art.Alert, Art.Replay, error.StartsWith("Nothing", StringComparison.Ordinal) ? "RIEN" : "ERREUR", "SAY AGAIN")
+        : this.Vacs.State.SayAgainEnd is not null ? Art.Draw(Art.Phone, Art.Stop, "SAY", "AGAIN")
+        : Art.Draw(this.Vacs.Client.IsConnected ? Art.Ready : Art.Dark, Art.Replay, "SAY", "AGAIN");
+}
+
 internal enum CallMode
 {
     /// <summary>A station by its name.</summary>

@@ -22,6 +22,8 @@ internal static class Art
     public const String Ringing = Handset + "<path d='M14 2.500a7.500 7.500 0 0 1 7.500 7.500M14 6a4 4 0 0 1 4 4' fill='none'/>";
     public const String Talking = Handset + "<circle cx='15' cy='7' r='1.200' fill='{0}' stroke='none'/><circle cx='18.500' cy='7' r='1.200' fill='{0}' stroke='none'/><circle cx='22' cy='7' r='1.200' fill='{0}' stroke='none'/>";
     public const String HangUp = "<path d='M2 15c0-1.500 1-3 2.500-3.800 4.500-2.600 10.500-2.600 15 0C21 12 22 13.500 22 15l-.700 2.300-5-1-.500-3c-2.500-.800-5.100-.800-7.600 0l-.500 3-5 1z' fill='{0}'/>";
+    public const String Replay = "<path d='M4 12a8.500 8.500 0 1 0 3-6.500' fill='none'/><path d='M8 1.500L6.500 6l4.700.800' fill='none'/><polygon points='10,8.500 16,12 10,15.500' fill='{0}'/>";
+    public const String Stop = "<circle cx='12' cy='12' r='9.500' fill='none'/><rect x='8.500' y='8.500' width='7' height='7' fill='{0}'/>";
     public const String Empty = "<circle cx='12' cy='12' r='8.500' fill='none' stroke-dasharray='3 3.200'/><path d='M12 8.500v7M8.500 12h7' fill='none'/>";
 
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;

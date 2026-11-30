@@ -65,7 +65,7 @@ public sealed class VacsState
         "signaling:client-list", "signaling:client-connected", "signaling:client-disconnected",
         "signaling:call-invitation", "signaling:accept-incoming-call", "signaling:outgoing-call",
         "signaling:call-update", "signaling:call-end", "signaling:force-call-end", "signaling:call-reject",
-        "webrtc:call-error", "store:sync",
+        "webrtc:call-error", "store:sync", "playback:progress",
     ];
 
     private readonly Lock _lock = new();
@@ -97,6 +97,12 @@ public sealed class VacsState
     public (Target Target, DateTime Time)? LastFailure { get; private set; }
 
     public Boolean IsConnected => this.Connection == "connected";
+
+    /// <summary>Until when the last transmission is being replayed at most, null when it isn't.</summary>
+    public DateTime? SayAgainEnd { get; private set; }
+
+    /// <summary>Where vacs replays: "Output" or "Speaker".</summary>
+    public String PlaybackDevice { get; private set; } = "Output";
 
     /// <summary>Calls waiting for an answer, the priority ones first, then the oldest first.</summary>
     public IReadOnlyList<Call> Incoming
@@ -232,6 +238,15 @@ public sealed class VacsState
         this.Changed?.Invoke();
     }
 
+    public void SetSayAgain(DateTime? end)
+    {
+        if (this.SayAgainEnd != end)
+        {
+            this.SayAgainEnd = end;
+            this.Changed?.Invoke();
+        }
+    }
+
     public void Fail(Target target, DateTime now)
     {
         this.LastFailure = (target, now);
@@ -348,8 +363,18 @@ public sealed class VacsState
                     this.ApplyError(payload, now);
                     break;
 
+                // Many of them: only the last one matters.
+                case "playback:progress":
+                    if (this.SayAgainEnd is null || payload.ValueKind != JsonValueKind.Number || payload.GetDouble() < 1)
+                    {
+                        return;
+                    }
+
+                    this.SayAgainEnd = null;
+                    break;
+
                 case "store:sync":
-                    this.Sync(payload);
+                    this.Sync(payload, now);
                     break;
 
                 default:
@@ -622,7 +647,7 @@ public sealed class VacsState
     }
 
     // State shared by the windows of vacs. Only what the events don't carry is taken from it.
-    private void Sync(JsonElement payload)
+    private void Sync(JsonElement payload, DateTime now)
     {
         if (Json.Object(payload, "state") is not { } state)
         {
@@ -634,6 +659,15 @@ public sealed class VacsState
             case "stations":
                 this._defaultSource = Json.Text(state, "defaultSource");
                 this._temporarySource = Json.Text(state, "temporarySource");
+                break;
+
+            case "playback":
+                this.PlaybackDevice = Json.Text(state, "playbackDevice") ?? this.PlaybackDevice;
+
+                // Started or stopped in vacs itself. It ends with its progress.
+                this.SayAgainEnd = Json.Object(state, "status") is { } status && Json.Flag(status, "sayAgain") == true
+                    ? this.SayAgainEnd ?? now.AddMinutes(5)
+                    : null;
                 break;
 
             // The incoming calls are only there in the answer to a request, which is complete.

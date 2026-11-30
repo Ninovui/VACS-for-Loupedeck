@@ -17,6 +17,7 @@ Toutes se glissent telles quelles : ni nom, ni formulaire.
 | --- | --- | --- |
 | vacs status | Vert : connecté. Jaune : au téléphone. Rouge : déconnecté. Avec ta position | - |
 | Answer call | Gris : rien. Jaune clignotant : appel. Rouge et jaune : appel prioritaire. Avec l'appelant | Décroche |
+| SAY AGAIN | Bleu : prêt. Jaune : réécoute. Rouge RIEN : rien d'enregistré | Rejoue la dernière transmission radio, ou arrête. La lecture doit être activée dans vacs |
 | Hang up | Rouge pendant un appel | Raccroche, ou annule l'appel en cours d'émission |
 | Direct call | Bleu : en ligne. Sombre : hors ligne. Jaune : en appel ou qui appelle. Rouge : refusé | Appelle, décroche ou raccroche cette station |
 

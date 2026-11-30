@@ -18,8 +18,11 @@ public class ReadyCommand : PluginDynamicCommand
     private readonly RedrawTracker _tracker;
     private readonly Dictionary<String, String> _names = [];
 
+    private readonly ImageKeeper _images;
+
     public ReadyCommand()
     {
+        this._images = new ImageKeeper(this.ActionImageChanged, (exception, message) => this.Plugin.Log.Warning(exception, message));
         // Only the image: without this, the name is written over it.
         this.IsWidget = true;
         this._redraw = new Throttle(this.Redraw, 40);
@@ -27,6 +30,7 @@ public class ReadyCommand : PluginDynamicCommand
         this.Add("status", "vacs status", "Phone");
         this.Add("answer", "Décrocher", "Phone");
         this.Add("hangup", "Raccrocher", "Phone");
+        this.Add("sayagain", "SAY AGAIN (réécouter la dernière transmission)", "Phone");
 
         for (var i = 1; i <= NumberCount; i++)
         {
@@ -58,6 +62,7 @@ public class ReadyCommand : PluginDynamicCommand
         ["status"] => new StatusButton(plugin),
         ["answer"] => new AnswerButton(plugin),
         ["hangup"] => new HangUpButton(plugin),
+        ["sayagain"] => new SayAgainButton(plugin),
         ["learned", var number] when Int32.TryParse(number, out var n) => new DirectCallButton(plugin, CallMode.Learned, n, null),
         ["auto", var number] when Int32.TryParse(number, out var n) => new DirectCallButton(plugin, CallMode.Automatic, n, null),
         ["station", var station] => new DirectCallButton(plugin, CallMode.Named, 0, station),
@@ -66,6 +71,7 @@ public class ReadyCommand : PluginDynamicCommand
 
     protected override Boolean OnLoad()
     {
+        this._images.Start();
         ((VacsPlugin)this.Plugin).RedrawRequested += this._redraw.Request;
         this._tracker.Start();
         this.Plugin.Log.Info($"{this._names.Count} ready actions loaded.");
@@ -74,6 +80,7 @@ public class ReadyCommand : PluginDynamicCommand
 
     protected override Boolean OnUnload()
     {
+        this._images.Stop();
         ((VacsPlugin)this.Plugin).RedrawRequested -= this._redraw.Request;
         this._redraw.Cancel();
         return true;
@@ -90,7 +97,10 @@ public class ReadyCommand : PluginDynamicCommand
     protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) =>
         this._names.GetValueOrDefault(actionParameter ?? "", "vacs");
 
-    protected override BitmapImage? GetCommandImage(String actionParameter, PluginImageSize imageSize)
+    protected override BitmapImage? GetCommandImage(String actionParameter, PluginImageSize imageSize) =>
+        this._images.Get(actionParameter, () => this.Draw(actionParameter, imageSize));
+
+    private BitmapImage? Draw(String? actionParameter, PluginImageSize imageSize)
     {
         using var size = new BitmapBuilder(imageSize);
         return this.Find(actionParameter)?.Draw(size.Width, size.Height);
