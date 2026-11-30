@@ -39,6 +39,7 @@ public static class Checks
         MenuChecks();
         RemoteChecks().GetAwaiter().GetResult();
         ReadyChecks();
+        LongPressChecks();
         TrackerChecks();
         Draw(args.FirstOrDefault());
         Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED");
@@ -186,7 +187,7 @@ public static class Checks
         var plugin = new Loupedeck.VacsPlugin.VacsPlugin();
         var ready = new ReadyCommand();
         Check("actions are created", ready.IsWidget && ready.HasParameter);
-        var ids = new[] { "status", "answer", "hangup", "sayagain", "learned:16", "auto:1", "station:LFML_TWR" };
+        var ids = new[] { "status", "answer", "hangup", "sayagain", "change", "learned:16", "auto:1", "station:LFML_TWR" };
         Check("every ready action draws", ids.All(id => ReadyCommand.Create(plugin, id)!.Draw(90, 90) is { Width: 90 }));
         Check("one phone button, the old one still works", ReadyCommand.Create(plugin, "answer")!.GetType() == ReadyCommand.Create(plugin, "hangup")!.GetType());
         Check("unknown actions", new[] { null, "", "auto", "auto:x", "name" }.All(id => ReadyCommand.Create(plugin, id) is null));
@@ -201,6 +202,32 @@ public static class Checks
         var waiting = ReadyCommand.Create(plugin, "answer")!.Svg();
         Check("another caller during the call, above it", waiting.IndexOf("LFMN TWR") is > 0 and var top && waiting.IndexOf("LFML MAC APP") > top && waiting.Contains("LONG"));
         Check("and still draws connected, with a call", ids.All(id => ReadyCommand.Create(plugin, id)!.Draw(90, 90) is { Width: 90 }));
+    }
+
+    // Not connected: a press only tells what it would do.
+    private static void LongPressChecks()
+    {
+        var plugin = new Loupedeck.VacsPlugin.VacsPlugin();
+        plugin.State.Apply(Parse(Snapshot.Replace("$S", Session)));
+        VacsButton B(string id) => ReadyCommand.Create(plugin, id)!;
+        B("learned:2").ShortPress();
+        Check("a short press on an empty memory does nothing", plugin.Learning == 0);
+        B("learned:2").LongPress();
+        Check("a long press on an empty memory learns", plugin.Learning == 2);
+        B("learned:2").ShortPress();
+        Check("another press stops learning", plugin.Learning == 0);
+        B("change").ShortPress();
+        Check("waits for the button to change", plugin.IsChanging && B("learned:3").Svg().Contains(Art.Learning));
+        B("learned:3").ShortPress();
+        Check("the chosen button learns", plugin.Learning == 3 && !plugin.IsChanging);
+        B("learned:3").ShortPress();
+        B("change").ShortPress();
+        B("change").ShortPress();
+        Check("changing can be given up", !plugin.IsChanging && plugin.Learning == 0);
+        B("station:LFBO_TWR").LongPress();
+        Check("a long press on an offline station fails", plugin.State.LastFailure?.Target.Id == "LFBO_TWR" && plugin.Learning == 0);
+        plugin.State.Feed("signaling:outgoing-call", Invitation("p", """{"clientId":"1","positionId":"LFML_TWR"}""", true).Replace("\"invitedTargets\":[]", "\"invitedTargets\":[{\"station\":\"LFML_MAC_APP\"}]"));
+        Check("a priority call rings in red", plugin.State.Current is { IsPriority: true, IsAccepted: false });
     }
 
     private static void MenuChecks()
@@ -324,6 +351,14 @@ public static class Checks
         state.Feed("store:sync", """{"store":"playback","sourceId":"x","state":{"playbackDevice":"Output"}}""");
         Check("stopped in vacs", state.SayAgainEnd is null);
 
+        // Priority by a long press, which the plugin itself does.
+        state.Feed("signaling:call-end", "\"a\"");
+        state.Feed("signaling:call-end", "\"b\"");
+        var urgent = remote.CallAsync(new Target(Target.Station, "LFML_MAC_APP"), true);
+        sent = await Answer("signaling_invite_to_call", "\"ok\":true,\"data\":\"c\"");
+        Check("priority call", await urgent is null && Field(sent, "args").Contains("\"prio\":true"));
+        Check("priority calls are on", state.IsPriorityEnabled);
+
         var lost = remote.InvokeAsync("x");
         Next();
         socket.Abort();
@@ -376,6 +411,8 @@ public static class Checks
         Add("Direct : en ligne", "station:LFML_MAC_APP");
         Add("Direct : hors ligne", "station:LFBO_TWR");
         Add("Appris : vide", "learned:3");
+        Direct("Changer un appris", Art.Off, Art.Empty, "CHANGER", "APPRIS");
+        Direct("Changer : choisis", Art.Learning, Art.Empty, "CHOISIS", "LE BOUTON");
         Direct("Appris : apprentissage", Art.Learning, Art.Ringing, "Appelle", "dans vacs");
         Add("Automatique : vide", "auto:9");
         plugin.State.Feed("signaling:call-invitation", Invitation("a", """{"clientId":"2","positionId":"LFML_APP","stationId":"LFML_MAC_APP"}"""));
@@ -390,6 +427,7 @@ public static class Checks
         images.Add(("... 2e couleur, et +1", Art.Render(Art.DrawWaiting(Art.Off, "LFMN_TWR", "+1", "LFML_MAC_APP"), 144, 144)));
         Direct("Téléphone : en appel", Art.Alert, Art.HangUp, "LFML", "MAC APP");
         Direct("Direct : ça sonne chez l'autre", Art.Phone, Art.Ringing, "LFMN", "TWR");
+        Direct("Direct : prioritaire, ça sonne", Art.Alert, Art.Ringing, "LFMN", "TWR");
         Direct("Direct : refusé (3 s)", Art.Alert, Art.HangUp, "LFMN", "TWR");
         Check("every state draws", images.All(i => i.Image.Width == 144));
         Equal("names on two lines", "LFML|MAC APP", string.Join("|", Art.Split("LFML_MAC_APP")));

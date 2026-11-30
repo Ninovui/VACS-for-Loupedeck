@@ -7,6 +7,7 @@ public class VacsPlugin : Plugin
     private const Int32 BlinkMs = 500;
 
     private static readonly TimeSpan LearnDuration = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan ChangeDuration = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan FailureDuration = TimeSpan.FromSeconds(3);
 
     private readonly Timer _blink;
@@ -14,6 +15,7 @@ public class VacsPlugin : Plugin
     // Reading a setting of the plugin is slow.
     private readonly System.Collections.Concurrent.ConcurrentDictionary<String, Target?> _memory = new();
     private DateTime _learnEnd;
+    private DateTime _changeEnd;
     private Boolean _wasBlinking;
 
     /// <summary>Universal plugin: usable from any profile, not only when vacs has focus.</summary>
@@ -68,9 +70,21 @@ public class VacsPlugin : Plugin
     internal Boolean IsFailed(Target? target) =>
         target is not null && this.State.LastFailure is { } failure && failure.Target == target && DateTime.UtcNow - failure.Time < FailureDuration;
 
+    /// <summary>Whether the next press on a learned button changes what it holds.</summary>
+    internal Boolean IsChanging { get; private set; }
+
+    /// <summary>Waits for a learned button to be pressed, or stops waiting.</summary>
+    internal void ToggleChanging()
+    {
+        this.IsChanging = !this.IsChanging && this.State.IsConnected;
+        this._changeEnd = DateTime.UtcNow + ChangeDuration;
+        this.RequestRedraw();
+    }
+
     /// <summary>Waits for the next call placed in vacs, or stops waiting.</summary>
     internal void ToggleLearning(Int32 number)
     {
+        this.IsChanging = false;
         this.Learning = this.Learning == number ? 0 : number;
         this._learnEnd = DateTime.UtcNow + LearnDuration;
         this.RequestRedraw();
@@ -155,7 +169,13 @@ public class VacsPlugin : Plugin
             this.State.SetSayAgain(null);
         }
 
+        if (this.IsChanging && DateTime.UtcNow > this._changeEnd)
+        {
+            this.IsChanging = false;
+        }
+
         var isBlinking = this.Learning != 0
+            || this.IsChanging
             || this.State.Incoming.Count > 0
             || this.State.Current is { IsAccepted: false }
             || (this.State.LastFailure is { } failure && DateTime.UtcNow - failure.Time < FailureDuration);

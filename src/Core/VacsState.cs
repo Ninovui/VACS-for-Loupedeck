@@ -98,6 +98,9 @@ public sealed class VacsState
 
     public Boolean IsConnected => this.Connection == "connected";
 
+    /// <summary>Whether the priority calls are on in the settings of vacs.</summary>
+    public Boolean IsPriorityEnabled => this._isPriorityEnabled;
+
     /// <summary>Until when the last transmission is being replayed at most, null when it isn't.</summary>
     public DateTime? SayAgainEnd { get; private set; }
 

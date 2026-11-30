@@ -31,9 +31,11 @@ public class ReadyCommand : PluginDynamicCommand
         this.Add("answer", "Décrocher / Raccrocher", "Phone");
         this.Add("sayagain", "SAY AGAIN (réécouter la dernière transmission)", "Phone");
 
+        this.Add("change", "Changer un bouton appris", $"Direct call{Separator}Appris depuis vacs");
+
         for (var i = 1; i <= NumberCount; i++)
         {
-            this.Add($"learned:{i}", $"Appris {i} (appui long, puis appelle dans vacs)", $"Direct call{Separator}Appris depuis vacs");
+            this.Add($"learned:{i}", $"Appris {i} (vide : appui long, puis appelle dans vacs)", $"Direct call{Separator}Appris depuis vacs");
         }
 
         for (var i = 1; i <= NumberCount; i++)
@@ -63,6 +65,7 @@ public class ReadyCommand : PluginDynamicCommand
         // The second one is no longer in the list, but may still be on keys.
         ["answer"] or ["hangup"] => new PhoneButton(plugin),
         ["sayagain"] => new SayAgainButton(plugin),
+        ["change"] => new ChangeButton(plugin),
         ["learned", var number] when Int32.TryParse(number, out var n) => new DirectCallButton(plugin, CallMode.Learned, n, null),
         ["auto", var number] when Int32.TryParse(number, out var n) => new DirectCallButton(plugin, CallMode.Automatic, n, null),
         ["station", var station] => new DirectCallButton(plugin, CallMode.Named, 0, station),

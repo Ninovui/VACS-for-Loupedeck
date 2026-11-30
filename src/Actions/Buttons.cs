@@ -122,52 +122,26 @@ internal enum CallMode
     Automatic,
 }
 
-/// <summary>Calls a station. Also answers it, and ends the call with it.</summary>
+/// <summary>Lets a learned button learn something else: press this one, then the learned one.</summary>
+internal sealed class ChangeButton(VacsPlugin plugin) : VacsButton(plugin)
+{
+    public override void ShortPress() => this.Vacs.ToggleChanging();
+
+    public override String Svg() => this.Vacs.IsChanging
+        ? Art.Draw(this.Vacs.BlinkPhase ? Art.Learning : Art.Off, Art.Empty, "CHOISIS", "LE BOUTON")
+        : Art.Draw(Art.Off, Art.Empty, "CHANGER", "APPRIS");
+}
+
+/// <summary>
+/// Calls a station, as a priority call with a long press. Also answers it, and ends the call with
+/// it. A long press on a learned button that holds nothing makes it learn.
+/// </summary>
 internal sealed class DirectCallButton(VacsPlugin plugin, CallMode mode, Int32 number, String? name)
     : VacsButton(plugin)
 {
-    public override void ShortPress()
-    {
-        var state = this.Vacs.State;
+    public override void ShortPress() => this.Press(false);
 
-        if (this.Find() is not { } target)
-        {
-            return;
-        }
-
-        if (state.Incoming.FirstOrDefault(call => call.IsFrom(target)) is { } incoming)
-        {
-            this.Vacs.Run(this.Vacs.Remote.AcceptAsync(incoming), target);
-        }
-        else if (state.Current is { } current)
-        {
-            // Calling someone else would add them to the call.
-            if (current.Has(target))
-            {
-                this.Vacs.Run(this.Vacs.Remote.EndAsync(current), target);
-            }
-        }
-        else if (state.IsConnected && state.IsOnline(target) && !state.IsOwn(target))
-        {
-            this.Vacs.Run(this.Vacs.Remote.CallAsync(target, false), target);
-        }
-        else
-        {
-            state.Fail(target, DateTime.UtcNow);
-        }
-    }
-
-    public override void LongPress()
-    {
-        if (mode == CallMode.Learned && this.Vacs.State.IsConnected)
-        {
-            this.Vacs.ToggleLearning(number);
-        }
-        else
-        {
-            this.ShortPress();
-        }
-    }
+    public override void LongPress() => this.Press(true);
 
     public override String Svg()
     {
@@ -177,6 +151,11 @@ internal sealed class DirectCallButton(VacsPlugin plugin, CallMode mode, Int32 n
         if (mode == CallMode.Learned && this.Vacs.Learning == number)
         {
             return Art.Draw(phase ? Art.Learning : Art.Off, Art.Ringing, "Appelle", "dans vacs");
+        }
+
+        if (mode == CallMode.Learned && this.Vacs.IsChanging)
+        {
+            return Art.Draw(phase ? Art.Learning : Art.Off, Art.Empty, this.Find() is { } held ? Art.Split(state.Name(held)) : [$"VIDE {number}"]);
         }
 
         if (this.Find() is not { } target)
@@ -194,7 +173,8 @@ internal sealed class DirectCallButton(VacsPlugin plugin, CallMode mode, Int32 n
 
         if (state.Current is { } current && current.Has(target))
         {
-            return Art.Draw(current.IsAccepted || phase ? Art.Phone : Art.Ready, current.IsAccepted ? Art.Talking : Art.Ringing, lines);
+            var ringing = current.IsPriority ? Art.Alert : Art.Ready;
+            return Art.Draw(current.IsAccepted || phase ? Art.Phone : ringing, current.IsAccepted ? Art.Talking : Art.Ringing, lines);
         }
 
         if (this.Vacs.IsFailed(target))
@@ -205,6 +185,51 @@ internal sealed class DirectCallButton(VacsPlugin plugin, CallMode mode, Int32 n
         return state.IsConnected && state.IsOnline(target) && !state.IsOwn(target)
             ? Art.Draw(Art.Ready, Art.Handset, lines)
             : Art.Draw(Art.Dark, Art.Handset, lines);
+    }
+
+    private void Press(Boolean isLong)
+    {
+        var state = this.Vacs.State;
+
+        if (mode == CallMode.Learned && this.Vacs.Learning == number)
+        {
+            this.Vacs.ToggleLearning(number);
+            return;
+        }
+
+        var target = this.Find();
+
+        if (mode == CallMode.Learned && state.IsConnected && (this.Vacs.IsChanging || (isLong && target is null)))
+        {
+            this.Vacs.ToggleLearning(number);
+            return;
+        }
+
+        if (target is null)
+        {
+            return;
+        }
+
+        if (state.Incoming.FirstOrDefault(call => call.IsFrom(target)) is { } incoming)
+        {
+            this.Vacs.Run(this.Vacs.Remote.AcceptAsync(incoming), target);
+        }
+        else if (state.Current is { } current)
+        {
+            // Calling someone else would add them to the call.
+            if (current.Has(target))
+            {
+                this.Vacs.Run(this.Vacs.Remote.EndAsync(current), target);
+            }
+        }
+        else if (state.IsConnected && state.IsOnline(target) && !state.IsOwn(target) && (!isLong || state.IsPriorityEnabled))
+        {
+            this.Vacs.Run(this.Vacs.Remote.CallAsync(target, isLong), target);
+        }
+        else
+        {
+            state.Fail(target, DateTime.UtcNow);
+        }
     }
 
     private Target? Find() => mode switch

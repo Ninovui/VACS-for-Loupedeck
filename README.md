@@ -45,12 +45,16 @@ SAY AGAIN demande que la radio et l'enregistrement (Playback) soient activés da
 | Jaune | En appel, ou elle t'appelle : un appui décroche ou raccroche |
 | Rouge | Appel refusé ou impossible, pendant 3 secondes |
 
+**Appui long : appel prioritaire.** Il sonne en rouge et jaune. Il est refusé si les appels prioritaires sont
+désactivés dans vacs.
+
 Trois façons de choisir la station, dans le dossier **Direct call** :
 
 1. **Par FIR, plateforme et position** : par exemple LFMM - Marseille, LFML - Marseille Provence,
    Tour - 133.105. Les noms et les fréquences sont ceux de vacs.
-2. **Appris depuis vacs** (16 boutons) : fais un appui long sur le bouton, puis appelle la station dans
-   vacs dans les 30 secondes. Elle sonne vraiment. Chaque position a sa propre mémoire.
+2. **Appris depuis vacs** (16 boutons) : fais un appui long sur un bouton vide, puis appelle la station dans
+   vacs dans les 30 secondes. Elle sonne vraiment. Chaque position a sa propre mémoire. Pour en changer :
+   appuie sur **Changer un bouton appris**, puis sur le bouton dans les 10 secondes.
 3. **Automatique** (16 boutons) : la première station en ligne, la deuxième, etc., dans l'ordre de ta page
    vacs.
 
@@ -105,12 +109,16 @@ SAY AGAIN needs the radio and the recording (Playback) to be on in vacs.
 | Yellow | In a call, or it is calling you: a press answers or hangs up |
 | Red | Call refused or impossible, for 3 seconds |
 
+**Long press: priority call.** It rings in red and yellow. It is refused if the priority calls are off in
+vacs.
+
 Three ways to choose the station, in the **Direct call** folder:
 
 1. **By FIR, platform and position**: for instance LFMM - Marseille, LFML - Marseille Provence,
    Tour - 133.105 (tower). The names and the frequencies are the ones of vacs. French stations only.
-2. **Appris depuis vacs** (learned from vacs, 16 buttons): long press the button, then call the station in
-   vacs within 30 seconds. It really rings. Each position has its own memory. Works for any station.
+2. **Appris depuis vacs** (learned from vacs, 16 buttons): long press an empty button, then call the
+   station in vacs within 30 seconds. It really rings. Each position has its own memory. Works for any station.
+   To change it: press **Changer un bouton appris**, then the button within 10 seconds.
 3. **Automatique** (automatic, 16 buttons): the first station online, the second one, and so on, in the
    order of your vacs page.
 
