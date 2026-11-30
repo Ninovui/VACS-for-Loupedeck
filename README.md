@@ -1,35 +1,124 @@
-# vacs pour Loupedeck
+# VACS for Loupedeck
 
-Plugin communautaire (C#, Logi Actions SDK), sans lien avec le projet
-[vacs](https://github.com/vacs-project/vacs). Utilise son
-[API Remote Control](https://docs.vacs.network/advanced/remote-api), qui peut changer d'une version
-à l'autre. Liste des stations françaises : [vacs-data](https://github.com/vacs-project/vacs-data) (MIT).
+🇫🇷 [Français](#français) · 🇬🇧 [English](#english)
 
-## À activer dans vacs
+![Boutons / Buttons](docs/preview.png)
 
-Settings > Advanced > Remote Control, avec l'adresse `127.0.0.1:9600`
+---
 
-## Actions
+## Français
 
-Toutes se glissent telles quelles : ni nom, ni formulaire.
+Commande [vacs](https://github.com/vacs-project/vacs) depuis un Loupedeck : statut, appels, appels directs
+et SAY AGAIN. Utilise son [API Remote Control](https://docs.vacs.network/advanced/remote-api), qui peut
+changer d'une version à l'autre. Liste des stations françaises et fréquences :
+[vacs-data](https://github.com/vacs-project/vacs-data) (MIT). Projet communautaire, sans lien avec vacs,
+VATSIM ni Logitech.
+
+### Prérequis
+
+- Windows et Logi Plugin Service 6.4 ou plus récent
+- vacs, avec Remote Control activé (voir ci-dessous)
+
+### Installation
+
+1. Télécharge le fichier `.lplug4` dans les [Releases](../../releases).
+2. Double-clique dessus.
+3. Dans vacs : **Settings > Advanced > Remote Control**, avec l'adresse `127.0.0.1:9600`.
+4. Dans Loupedeck, affiche le plugin **vacs** et glisse ses actions sur tes touches. Rien à régler.
+
+### Les boutons du téléphone
 
 | Action | Affichage | Appui |
 | --- | --- | --- |
-| vacs status | Vert : connecté. Jaune : au téléphone. Rouge : déconnecté. Avec ta position | - |
-| Answer call | Gris : rien. Jaune clignotant : appel. Rouge et jaune : appel prioritaire. Avec l'appelant | Décroche |
-| SAY AGAIN | Bleu : prêt. Jaune : réécoute. Rouge RIEN : rien d'enregistré | Rejoue la dernière transmission radio, ou arrête. La lecture doit être activée dans vacs |
-| Hang up | Rouge pendant un appel | Raccroche, ou annule l'appel en cours d'émission |
-| Direct call | Bleu : en ligne. Sombre : hors ligne. Jaune : en appel ou qui appelle. Rouge : refusé | Appelle, décroche ou raccroche cette station |
+| **vacs status** | Vert : connecté, avec ta position. Jaune : au téléphone. Rouge OFF : vacs fermé. Rouge DISC : déconnecté | - |
+| **Décrocher** | Gris : rien. Jaune clignotant : appel. Rouge et jaune : appel prioritaire. Avec l'appelant, et +1 s'il y en a d'autres | Décroche |
+| **Raccrocher** | Gris : rien. Rouge : en appel, avec le correspondant | Raccroche, ou annule ton appel |
+| **SAY AGAIN** | Bleu : prêt. Jaune : réécoute. Rouge RIEN : rien d'enregistré. Rouge ERREUR : refusé par vacs | Rejoue la dernière transmission radio ; un autre appui arrête |
 
-## Choisir la station d'un Direct call
+SAY AGAIN demande que la radio et l'enregistrement (Playback) soient activés dans vacs.
 
-Dans le dossier Direct call :
+### Les appels directs
 
-1. **FIR, plateforme, position** : par exemple LFMM - Marseille, LFML - Marseille Provence, Tour,
-   avec la fréquence. Les noms et les fréquences sont ceux de vacs.
-2. **Appris depuis vacs** (16 boutons) : appui long, puis appelle la station dans vacs dans les
-   30 secondes (elle sonne vraiment). La mémoire est propre à chaque position.
-3. **Automatique** (16 boutons) : la n-ième station en ligne, dans l'ordre de ta page vacs.
+| Couleur | Signification |
+| --- | --- |
+| Bleu | En ligne : un appui l'appelle |
+| Sombre | Hors ligne, ou c'est toi |
+| Jaune | En appel, ou elle t'appelle : un appui décroche ou raccroche |
+| Rouge | Appel refusé ou impossible, pendant 3 secondes |
 
-Pendant un appel, un Direct call vers une autre station ne fait rien, pour ne pas créer de
-conférence par erreur.
+Trois façons de choisir la station, dans le dossier **Direct call** :
+
+1. **Par FIR, plateforme et position** : par exemple LFMM - Marseille, LFML - Marseille Provence,
+   Tour - 133.105. Les noms et les fréquences sont ceux de vacs.
+2. **Appris depuis vacs** (16 boutons) : fais un appui long sur le bouton, puis appelle la station dans
+   vacs dans les 30 secondes. Elle sonne vraiment. Chaque position a sa propre mémoire.
+3. **Automatique** (16 boutons) : la première station en ligne, la deuxième, etc., dans l'ordre de ta page
+   vacs.
+
+Pendant un appel, un appel direct vers une autre station ne fait rien, pour ne pas créer de conférence par
+erreur.
+
+### En cas de problème
+
+- **OFF alors que vacs est ouvert** : vérifie Remote Control et son adresse.
+- **SAY AGAIN affiche RIEN** : vacs n'a encore enregistré aucune transmission.
+
+---
+
+## English
+
+Controls [vacs](https://github.com/vacs-project/vacs) from a Loupedeck: status, calls, direct calls and SAY
+AGAIN. Uses its [Remote Control API](https://docs.vacs.network/advanced/remote-api), which may change from
+one version to the next. List of French stations and frequencies:
+[vacs-data](https://github.com/vacs-project/vacs-data) (MIT). Community project, not affiliated with vacs,
+VATSIM or Logitech.
+
+### Requirements
+
+- Windows and Logi Plugin Service 6.4 or later
+- vacs, with Remote Control on (see below)
+
+### Installation
+
+1. Download the `.lplug4` file from the [Releases](../../releases).
+2. Double-click it.
+3. In vacs: **Settings > Advanced > Remote Control**, with the address `127.0.0.1:9600`.
+4. In Loupedeck, show the **vacs** plugin and drag its actions onto your keys. Nothing to set.
+
+### Phone buttons
+
+The actions have French names in Loupedeck.
+
+| Action | Shows | Press |
+| --- | --- | --- |
+| **vacs status** | Green: connected, with your position. Yellow: on the phone. Red OFF: vacs is closed. Red DISC: disconnected | - |
+| **Décrocher** (answer) | Gray: nothing. Blinking yellow: call. Red and yellow: priority call. With the caller, and +1 if there are others | Answers |
+| **Raccrocher** (hang up) | Gray: nothing. Red: in a call, with the other party | Hangs up, or cancels your call |
+| **SAY AGAIN** | Blue: ready. Yellow: replaying. Red RIEN: nothing recorded. Red ERREUR: refused by vacs | Replays the last radio transmission; another press stops it |
+
+SAY AGAIN needs the radio and the recording (Playback) to be on in vacs.
+
+### Direct calls
+
+| Color | Meaning |
+| --- | --- |
+| Blue | Online: a press calls it |
+| Dark | Offline, or it is you |
+| Yellow | In a call, or it is calling you: a press answers or hangs up |
+| Red | Call refused or impossible, for 3 seconds |
+
+Three ways to choose the station, in the **Direct call** folder:
+
+1. **By FIR, platform and position**: for instance LFMM - Marseille, LFML - Marseille Provence,
+   Tour - 133.105 (tower). The names and the frequencies are the ones of vacs. French stations only.
+2. **Appris depuis vacs** (learned from vacs, 16 buttons): long press the button, then call the station in
+   vacs within 30 seconds. It really rings. Each position has its own memory. Works for any station.
+3. **Automatique** (automatic, 16 buttons): the first station online, the second one, and so on, in the
+   order of your vacs page.
+
+During a call, a direct call to another station does nothing, so as not to create a conference by mistake.
+
+### Troubleshooting
+
+- **OFF while vacs is open**: check Remote Control and its address.
+- **SAY AGAIN shows RIEN**: vacs hasn't recorded any transmission yet.
