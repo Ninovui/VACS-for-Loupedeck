@@ -41,14 +41,34 @@ internal sealed class StatusButton(VacsPlugin plugin) : VacsButton(plugin)
     }
 }
 
-/// <summary>Gray without a call, blinks with the name of the caller, and answers it.</summary>
-internal sealed class AnswerButton(VacsPlugin plugin) : VacsButton(plugin)
+/// <summary>
+/// Answers and hangs up. Gray without a call, blinks with the name of the caller, red with the
+/// other party during a call. A short press answers, or else ends the call or cancels the one being
+/// placed. A long press ends the call even if someone else is calling.
+/// </summary>
+internal sealed class PhoneButton(VacsPlugin plugin) : VacsButton(plugin)
 {
     public override void ShortPress()
     {
         if (this.Vacs.State.Incoming.FirstOrDefault() is { } call)
         {
             this.Vacs.Run(this.Vacs.Remote.AcceptAsync(call));
+        }
+        else
+        {
+            this.HangUp();
+        }
+    }
+
+    public override void LongPress()
+    {
+        if (this.Vacs.State.Current is null)
+        {
+            this.ShortPress();
+        }
+        else
+        {
+            this.HangUp();
         }
     }
 
@@ -59,7 +79,9 @@ internal sealed class AnswerButton(VacsPlugin plugin) : VacsButton(plugin)
 
         if (incoming.Count == 0)
         {
-            return Art.Draw(Art.Off, Art.Handset);
+            return state.Current is { } current
+                ? Art.Draw(Art.Alert, Art.HangUp, Art.Split(state.Name(current)))
+                : Art.Draw(Art.Off, Art.Handset);
         }
 
         // The one that a press answers.
@@ -70,25 +92,13 @@ internal sealed class AnswerButton(VacsPlugin plugin) : VacsButton(plugin)
         var others = incoming.Count > 1 ? $"+{incoming.Count - 1}" : "";
         return Art.Draw(background, Art.Ringing, others, Art.Split(state.Name(call.Source)));
     }
-}
 
-/// <summary>Ends the call, or cancels the one being placed.</summary>
-internal sealed class HangUpButton(VacsPlugin plugin) : VacsButton(plugin)
-{
-    public override void ShortPress()
+    private void HangUp()
     {
         if (this.Vacs.State.Current is { } call)
         {
             this.Vacs.Run(this.Vacs.Remote.EndAsync(call));
         }
-    }
-
-    public override String Svg()
-    {
-        var state = this.Vacs.State;
-        return state.Current is { } call
-            ? Art.Draw(Art.Alert, Art.HangUp, Art.Split(state.Name(call)))
-            : Art.Draw(Art.Off, Art.HangUp);
     }
 }
 

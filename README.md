@@ -31,9 +31,8 @@ VATSIM ni Logitech.
 | Action | Affichage | Appui |
 | --- | --- | --- |
 | **vacs status** | Vert : connecté, avec ta position. Jaune : au téléphone. Rouge OFF : vacs fermé. Rouge DISC : déconnecté | - |
-| **Décrocher** | Gris : rien. Jaune clignotant : appel. Rouge et jaune : appel prioritaire. Avec l'appelant, et +1 s'il y en a d'autres | Décroche |
-| **Raccrocher** | Gris : rien. Rouge : en appel, avec le correspondant | Raccroche, ou annule ton appel |
-| **SAY AGAIN** | Bleu : prêt. Jaune : réécoute. Rouge RIEN : rien d'enregistré. Rouge ERREUR : refusé par vacs | Rejoue la dernière transmission radio ; un autre appui arrête |
+| **Décrocher / Raccrocher** | Gris : rien. Jaune clignotant : appel. Rouge et jaune : appel prioritaire. Avec l'appelant, et +1 s'il y en a d'autres. Rouge : en appel, avec le correspondant | Court : décroche, ou raccroche s'il n'y a pas d'appel entrant (ou annule ton appel). Long : raccroche, même si un autre appel sonne |
+| **SAY AGAIN** (un seul bouton) | Bleu : prêt. Jaune : réécoute. Rouge RIEN : rien d'enregistré. Rouge ERREUR : refusé par vacs | Rejoue la dernière transmission radio ; un autre appui arrête |
 
 SAY AGAIN demande que la radio et l'enregistrement (Playback) soient activés dans vacs.
 
@@ -92,9 +91,8 @@ The actions have French names in Loupedeck.
 | Action | Shows | Press |
 | --- | --- | --- |
 | **vacs status** | Green: connected, with your position. Yellow: on the phone. Red OFF: vacs is closed. Red DISC: disconnected | - |
-| **Décrocher** (answer) | Gray: nothing. Blinking yellow: call. Red and yellow: priority call. With the caller, and +1 if there are others | Answers |
-| **Raccrocher** (hang up) | Gray: nothing. Red: in a call, with the other party | Hangs up, or cancels your call |
-| **SAY AGAIN** | Blue: ready. Yellow: replaying. Red RIEN: nothing recorded. Red ERREUR: refused by vacs | Replays the last radio transmission; another press stops it |
+| **Décrocher / Raccrocher** (answer / hang up) | Gray: nothing. Blinking yellow: call. Red and yellow: priority call. With the caller, and +1 if there are others. Red: in a call, with the other party | Short: answers, or hangs up if nobody is calling (or cancels your call). Long: hangs up, even if someone else is calling |
+| **SAY AGAIN** (a single button) | Blue: ready. Yellow: replaying. Red RIEN: nothing recorded. Red ERREUR: refused by vacs | Replays the last radio transmission; another press stops it |
 
 SAY AGAIN needs the radio and the recording (Playback) to be on in vacs.
 

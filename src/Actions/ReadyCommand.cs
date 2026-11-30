@@ -28,8 +28,7 @@ public class ReadyCommand : PluginDynamicCommand
         this._redraw = new Throttle(this.Redraw, 40);
 
         this.Add("status", "vacs status", "Phone");
-        this.Add("answer", "Décrocher", "Phone");
-        this.Add("hangup", "Raccrocher", "Phone");
+        this.Add("answer", "Décrocher / Raccrocher", "Phone");
         this.Add("sayagain", "SAY AGAIN (réécouter la dernière transmission)", "Phone");
 
         for (var i = 1; i <= NumberCount; i++)
@@ -60,8 +59,9 @@ public class ReadyCommand : PluginDynamicCommand
     internal static VacsButton? Create(VacsPlugin plugin, String? parameter) => parameter?.Split(':', 2) switch
     {
         ["status"] => new StatusButton(plugin),
-        ["answer"] => new AnswerButton(plugin),
-        ["hangup"] => new HangUpButton(plugin),
+
+        // The second one is no longer in the list, but may still be on keys.
+        ["answer"] or ["hangup"] => new PhoneButton(plugin),
         ["sayagain"] => new SayAgainButton(plugin),
         ["learned", var number] when Int32.TryParse(number, out var n) => new DirectCallButton(plugin, CallMode.Learned, n, null),
         ["auto", var number] when Int32.TryParse(number, out var n) => new DirectCallButton(plugin, CallMode.Automatic, n, null),
