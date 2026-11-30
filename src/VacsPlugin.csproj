@@ -4,7 +4,7 @@
     <RootNamespace>Loupedeck.VacsPlugin</RootNamespace>
     <AssemblyName>VacsPlugin</AssemblyName>
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
-    <Version>2.3.0</Version>
+    <Version>1.1.0</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
