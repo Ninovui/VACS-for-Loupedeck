@@ -43,32 +43,32 @@ internal sealed class StatusButton(VacsPlugin plugin) : VacsButton(plugin)
 
 /// <summary>
 /// Answers and hangs up. Gray without a call, blinks with the name of the caller, red with the
-/// other party during a call. A short press answers, or else ends the call or cancels the one being
-/// placed. A long press ends the call even if someone else is calling.
+/// other party during a call, cut in two when someone else calls during it. A short press ends the
+/// call if there is one, or else answers. A long press takes the next call.
 /// </summary>
 internal sealed class PhoneButton(VacsPlugin plugin) : VacsButton(plugin)
 {
     public override void ShortPress()
     {
-        if (this.Vacs.State.Incoming.FirstOrDefault() is { } call)
+        if (this.Vacs.State.Current is { } current)
+        {
+            this.Vacs.Run(this.Vacs.Remote.EndAsync(current));
+        }
+        else if (this.Vacs.State.Incoming.FirstOrDefault() is { } call)
         {
             this.Vacs.Run(this.Vacs.Remote.AcceptAsync(call));
-        }
-        else
-        {
-            this.HangUp();
         }
     }
 
     public override void LongPress()
     {
-        if (this.Vacs.State.Current is null)
+        if (this.Vacs.State.Current is { } current && this.Vacs.State.Incoming.FirstOrDefault() is { } next)
         {
-            this.ShortPress();
+            this.Vacs.Run(this.Vacs.Remote.SwitchAsync(current, next));
         }
         else
         {
-            this.HangUp();
+            this.ShortPress();
         }
     }
 
@@ -76,29 +76,26 @@ internal sealed class PhoneButton(VacsPlugin plugin) : VacsButton(plugin)
     {
         var state = this.Vacs.State;
         var incoming = state.Incoming;
+        var current = state.Current;
 
         if (incoming.Count == 0)
         {
-            return state.Current is { } current
-                ? Art.Draw(Art.Alert, Art.HangUp, Art.Split(state.Name(current)))
-                : Art.Draw(Art.Off, Art.Handset);
+            return current is null ? Art.Draw(Art.Off, Art.Handset) : Art.Draw(Art.Alert, Art.HangUp, Art.Split(state.Name(current)));
         }
 
         // The one that a press answers.
         var call = incoming[0];
-        var background = call.IsPriority
-            ? this.Vacs.BlinkPhase ? Art.Alert : Art.Phone
-            : this.Vacs.BlinkPhase ? Art.Phone : Art.Off;
+        var caller = state.Name(call.Source);
         var others = incoming.Count > 1 ? $"+{incoming.Count - 1}" : "";
-        return Art.Draw(background, Art.Ringing, others, Art.Split(state.Name(call.Source)));
-    }
 
-    private void HangUp()
-    {
-        if (this.Vacs.State.Current is { } call)
-        {
-            this.Vacs.Run(this.Vacs.Remote.EndAsync(call));
-        }
+        // The red of the call is just below: black instead of the one of the priority.
+        var background = call.IsPriority
+            ? this.Vacs.BlinkPhase ? current is null ? Art.Alert : Art.Dark : Art.Phone
+            : this.Vacs.BlinkPhase ? Art.Phone : Art.Off;
+
+        return current is null
+            ? Art.Draw(background, Art.Ringing, others, Art.Split(caller))
+            : Art.DrawWaiting(background, caller, others, state.Name(current));
     }
 }
 

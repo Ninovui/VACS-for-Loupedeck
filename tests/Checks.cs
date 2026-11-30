@@ -198,7 +198,8 @@ public static class Checks
         var talking = ReadyCommand.Create(plugin, "answer")!.Svg();
         Check("then the call to hang up", talking != ringing && talking.Contains("MAC APP") && talking.Contains("#c01c28"));
         plugin.State.Feed("signaling:call-invitation", Invitation("b", """{"clientId":"9","stationId":"LFMN_TWR"}"""));
-        Check("another caller during the call", ReadyCommand.Create(plugin, "answer")!.Svg().Contains("LFMN"));
+        var waiting = ReadyCommand.Create(plugin, "answer")!.Svg();
+        Check("another caller during the call, above it", waiting.IndexOf("LFMN TWR") is > 0 and var top && waiting.IndexOf("LFML MAC APP") > top && waiting.Contains("LONG"));
         Check("and still draws connected, with a call", ids.All(id => ReadyCommand.Create(plugin, id)!.Draw(90, 90) is { Width: 90 }));
     }
 
@@ -289,6 +290,14 @@ public static class Checks
         var sent = await Answer("signaling_accept_call", "\"ok\":true,\"data\":null");
         Check("accept", await accept is null && Field(sent, "args") == """{"callId":"a"}""");
 
+        state.Feed("signaling:accept-incoming-call", "\"a\"");
+        state.Feed("signaling:call-invitation", Invitation("b", """{"clientId":"9","stationId":"LFMN_TWR"}"""));
+        var switching = remote.SwitchAsync(state.Current!, state.Incoming[0]);
+        sent = await Answer("signaling_end_call", "\"ok\":true,\"data\":true");
+        Check("ends the call first", Field(sent, "args") == """{"callId":"a"}""");
+        sent = await Answer("signaling_accept_call", "\"ok\":true,\"data\":true");
+        Check("then takes the next", await switching is null && Field(sent, "args") == """{"callId":"b"}""");
+
         var call = remote.CallAsync(new Target(Target.Station, "LFMN_TWR"), true);
         sent = await Answer("signaling_invite_to_call", "\"ok\":false,\"error\":{\"title\":\"Nope\",\"detail\":\"busy\"}");
         Equal("call", """{"targets":[{"station":"LFMN_TWR"}],"source":{"clientId":"1","positionId":"LFML_TWR","stationId":"LFML_TWR"},"prio":true}""", Field(sent, "args"));
@@ -377,6 +386,8 @@ public static class Checks
         Direct("Téléphone : priorité, 2e couleur", Art.Phone, Art.Ringing, "LFMN", "TWR");
         plugin.State.Feed("signaling:accept-incoming-call", "\"a\"");
         Add("Direct : en appel", "station:LFML_MAC_APP");
+        images.Add(("Téléphone : un autre appelle", Art.Render(Art.DrawWaiting(Art.Phone, "LFMN_TWR", "", "LFML_MAC_APP"), 144, 144)));
+        images.Add(("... 2e couleur, et +1", Art.Render(Art.DrawWaiting(Art.Off, "LFMN_TWR", "+1", "LFML_MAC_APP"), 144, 144)));
         Direct("Téléphone : en appel", Art.Alert, Art.HangUp, "LFML", "MAC APP");
         Direct("Direct : ça sonne chez l'autre", Art.Phone, Art.Ringing, "LFMN", "TWR");
         Direct("Direct : refusé (3 s)", Art.Alert, Art.HangUp, "LFMN", "TWR");

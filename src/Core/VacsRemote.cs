@@ -57,6 +57,10 @@ public sealed class VacsRemote
     public async Task<String?> EndAsync(Call call) =>
         (await this.InvokeAsync("signaling_end_call", new { callId = call.Id }).ConfigureAwait(false)).Error;
 
+    /// <summary>Takes another call: vacs refuses to answer while one is on, unless set otherwise.</summary>
+    public async Task<String?> SwitchAsync(Call current, Call next) =>
+        await this.EndAsync(current).ConfigureAwait(false) ?? await this.AcceptAsync(next).ConfigureAwait(false);
+
     public async Task<String?> CallAsync(Target target, Boolean isPriority)
     {
         if (this._state.CallSource() is not { } source)

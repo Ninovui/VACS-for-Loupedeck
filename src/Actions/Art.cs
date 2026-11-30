@@ -63,6 +63,23 @@ internal static class Art
         return svg.Append("</svg>").ToString();
     }
 
+    /// <summary>Who is calling, above who is on the phone.</summary>
+    public static String DrawWaiting(String background, String caller, String others, String party)
+    {
+        var color = background == Phone ? "#000000" : "#ffffff";
+        var svg = new StringBuilder("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 144'>");
+
+        // The service takes a single color SVG for an icon and repaints it white.
+        svg.Append("<rect width='0' height='0' fill='#010203'/><rect width='0' height='0' fill='#030201'/>");
+        svg.Append(Invariant, $"<rect width='144' height='78' fill='{background}'/><rect y='78' width='144' height='66' fill='{Alert}'/><rect y='76' width='144' height='3' fill='#ffffff'/>");
+        Small(svg, Ringing, 8, 6, color);
+        Text(svg, $"LONG {others}".Trim(), 96, 30, 19, color);
+        Text(svg, caller.Replace('_', ' '), 72, 66, 26, color);
+        Small(svg, HangUp, 57, 82, "#ffffff");
+        Text(svg, party.Replace('_', ' '), 72, 135, 24, "#ffffff");
+        return svg.Append("</svg>").ToString();
+    }
+
     /// <summary>The image of a description.</summary>
     public static BitmapImage Render(String svg, Int32 width, Int32 height)
     {
@@ -76,6 +93,11 @@ internal static class Art
     /// <summary>LFML_MAC_APP on two lines: LFML, then MAC APP.</summary>
     public static String[] Split(String name) =>
         name.Split(['_', ' '], 2, StringSplitOptions.RemoveEmptyEntries).Select(part => part.Replace('_', ' ')).ToArray();
+
+    private static void Small(StringBuilder svg, String icon, Int32 x, Int32 y, String color) => svg
+        .Append(Invariant, $"<g transform='translate({x} {y}) scale(1.25)' stroke='{color}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>")
+        .Append(String.Format(Invariant, icon, color))
+        .Append("</g>");
 
     private static void Text(StringBuilder svg, String text, Int32 x, Int32 y, Int32 size, String color)
     {
